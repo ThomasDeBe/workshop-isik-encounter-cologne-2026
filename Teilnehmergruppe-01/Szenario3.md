@@ -1,0 +1,2 @@
+Patientin kommt zur geplanten Operation und wird auf Station A Zimmer 4 aufgenommen. Die Fachabteilung ist die Chriurgie. Die Operation wird durchgeführt und der Patient kommt wieder zurück auf Station, muss aber in Zimmer 6 umziehen.
+Nach drei Tagen wird der Patient entlassen.
