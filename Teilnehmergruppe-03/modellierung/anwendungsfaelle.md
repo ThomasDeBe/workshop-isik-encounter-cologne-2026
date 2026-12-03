@@ -4,6 +4,8 @@ Die Snapshot-Bundles beschreiben den Zustand zu einem Zeitpunkt. Hier steht, **w
 
 Alle Requests und Notifications sind aus den Snapshots erzeugt und gegen ISiK 6.0.0 validiert (0 Fehler). Die Einzelheiten pro Anwendungsfall stehen in [austausch.md](austausch.md), die JSON-Dateien in [austausch/](austausch/).
 
+![Systemlandkarte: Wer braucht die Kontaktstruktur?](anwendungsfaelle.svg)
+
 Abdeckung: ✅ geht mit ISiK 6 · ⚠️ geht nur mit Umweg auf Client-Seite · ❌ geht nicht
 
 ## Übersicht
