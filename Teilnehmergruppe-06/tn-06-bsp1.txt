@@ -1,0 +1,3 @@
+######
+Beispiel: MVZ-Behandlung mit neurologischem und psychiatrischem Kontakt
+Ein Patient stellt sich wegen starken Schwindels und ausgeprägter Kopfschmerzen in einem Medizinischen Versorgungszentrum (MVZ) vor. Im neurologischen Kontakt werden die Beschwerden erhoben und untersucht. Dabei berichtet der Patient, dass die Kopfschmerzen ihn stark belasten und Suizidgedanken ausgelöst haben. Die Neurologin veranlasst eine zeitnahe psychiatrische Abklärung innerhalb des MVZ. Der Patient wird anschließend von einem Psychiater beurteilt und das weitere Vorgehen festgelegt. Die neurologische Abklärung der Kopfschmerzen und des Schwindels wird separat fortgeführt. Bei akuter oder unmittelbar drohender Suizidgefahr wird eine sofortige Krisenversorgung veranlasst.

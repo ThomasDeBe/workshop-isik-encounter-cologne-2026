@@ -1,0 +1,5 @@
+####
+Beispiel: Überweisung durch den Hausarzt mit stationärer Aufnahme und Stationsverlegung
+Ein Patient wird wegen des Verdachts auf eine Infektion von seinem Hausarzt in die Notaufnahme überwiesen. Dort werden die Beschwerden aufgenommen und erste Untersuchungen durchgeführt. Anschließend übernimmt die internistische Abteilung die weitere Abklärung. Da zunächst unklar ist, ob eine Infektion vorliegt, wird der Patient stationär aufgenommen und zur Beobachtung sowie für weitere Diagnostik auf eine Station verlegt.
+
+Während des Aufenthalts wird der Patient aufgrund fehlender Bettenkapazität auf eine andere Station verlegt. Die stationäre Behandlung wird dort fortgesetzt; die Abklärung des Infektionsverdachts bleibt zunächst offen.

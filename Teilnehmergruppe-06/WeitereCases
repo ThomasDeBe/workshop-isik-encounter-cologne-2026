@@ -1,0 +1,354 @@
+==============================================================================
+PATIENT JOURNEYS MIT VIELEN ENCOUNTERN
+Fünf Fälle für den ISiK-Encounter-Workshop, Köln 2026
+==============================================================================
+
+INHALT
+  0  Grundlagen: Kontaktebenen und Lesehilfe für die BPMN-Modelle
+  1  MVZ: Neurologie und Psychiatrie (4 Encounter)
+  2  Hausarzt, Notaufnahme, Stationsverlegung (6 Encounter)
+  3  Elektive Hüft-TEP (10 Encounter)
+  4  Geburt mit Neonatologie und Begleitperson (11 Encounter)
+  5  Onkologie mit Tagesklinik und Notfall (8 Encounter + Account)
+  6  Vorschlag für die Gruppenarbeit
+
+------------------------------------------------------------------------------
+0  GRUNDLAGEN
+------------------------------------------------------------------------------
+
+Drei Kontaktebenen, verbunden über Encounter.partOf:
+  1. Einrichtungskontakt: der gesamte Aufenthalt in einer Einrichtung
+     (z. B. Krankenhaus oder MVZ). Oberste Ebene, ohne partOf.
+  2. Abteilungskontakt: die Behandlung durch eine Fachabteilung.
+     partOf zeigt auf den Einrichtungskontakt. Ein Wechsel der
+     Fachabteilung erzeugt einen neuen Kontakt.
+  3. Versorgungsstellenkontakt: der Aufenthalt an einer Versorgungs-
+     stelle (Station, OP-Saal, Kreißsaal). partOf zeigt auf den
+     Abteilungskontakt.
+  Quer dazu: Der Abrechnungsfall (Account) bündelt Kontakte für die
+  Abrechnung. Er ist keine Kontaktebene.
+
+Lesehilfe für die BPMN-Modelle:
+  Lane              Organisationseinheit (Fachabteilung, Station, Verwaltung)
+  Aufgabe           Arbeitsschritt am Patienten oder in der Verwaltung
+  Datenobjekt       Encounter, der an dieser Stelle entsteht (E, M, K)
+  Gateway           Verzweigung: X entweder/oder, + parallel, ereignisbasiert
+  Ereignis          Start, Ende, Zeit, Nachricht, Bedingung; fetter
+                    ausgefüllter Kreis = Terminierungsende (beendet alles)
+  Nachrichtenfluss  Kommunikation mit Externen (Hausarzt, Einweiser, Reha)
+
+Kürzel: E = Encounter, M = Mutter, K = Kind, VS = Versorgungsstellenkontakt
+
+------------------------------------------------------------------------------
+1  MVZ: NEUROLOGISCHER UND PSYCHIATRISCHER KONTAKT
+   4 Encounter
+   BPMN-Datei: Patient-Journey_01_MVZ_Neurologie_Psychiatrie.bpmn
+------------------------------------------------------------------------------
+
+Kernaussage: Zwei Fachabteilungen im MVZ, zwei Abteilungskontakte
+
+Ablauf:
+  1. Vorstellung im MVZ wegen starken Schwindels und Kopfschmerzen  [E1]
+  2. Neurologie: Anamnese und Untersuchung  [E2]
+  3. Der Patient berichtet Suizidgedanken. Erste Einschätzung der Gefährdung
+  4. Psychiatrische Abklärung im MVZ; die Neurologie arbeitet parallel weiter
+     [E3]
+  5. Die Psychiatrie legt das weitere Vorgehen fest, danach werden die Befunde
+     zusammengeführt
+  !. Sonderpfad: Bei akuter Suizidgefahr folgt die sofortige Krisenversorgung in
+  einer Klinik  [E4]
+
+Erklärung:
+  Fall 1 stammt aus der Vorlage der Teilnehmergruppe. Ein Patient kommt mit
+  Schwindel und Kopfschmerzen ins MVZ. Bei der Anmeldung entsteht der
+  Einrichtungskontakt E1. In der Neurologie entsteht der Abteilungskontakt E2.
+  Der Patient berichtet von Suizidgedanken. Ist die Gefahr nicht akut,
+  veranlasst die Neurologin eine psychiatrische Abklärung im selben MVZ. Daraus
+  entsteht der eigene Abteilungskontakt E3, während die neurologische Diagnostik
+  parallel weiterläuft. Beide Kontakte gehören zur Behandlung im MVZ, bleiben
+  aber getrennt. Wird an einer der beiden Stellen eine akute Gefährdung
+  festgestellt, folgt die sofortige Krisenversorgung (E4). Das Terminierungsende
+  im Modell beendet dann alle offenen Stränge.
+
+Was der Fall zeigt:
+  - Beide Fachabteilungen haben je einen eigenen Abteilungskontakt unter
+    demselben Einrichtungskontakt des MVZ.
+  - Zwei Kontakte sind gleichzeitig offen. Im Modell zeigt das parallele Gateway
+    diesen Zeitraum.
+  - Die Krisenversorgung beendet den ganzen Prozess (Terminierungsende) und
+    eröffnet einen Kontakt in einer anderen Einrichtung.
+
+Encounter-Register:
+  ID | Kontaktebene | Klasse / Kontaktart | Fachabteilung / Ort | partOf | Beginn | Ende
+  E1 | Einrichtungskontakt | AMB | MVZ (Gesamtbehandlung) | – | Anmeldung | Abschluss aller Kontakte
+  E2 | Abteilungskontakt | AMB | Neurologie | E1 | Neurologische Anamnese | Neurologische Abklärung abgeschlossen
+  E3 | Abteilungskontakt | AMB | Psychiatrie | E1 | Psychiatrische Beurteilung | Behandlungsplan festgelegt
+  E4 | Einrichtungskontakt | EMER / IMP | Klinik / ZNA (Krisenversorgung) | – (neue Einrichtung) | Übergabe in Krise | außerhalb des Szenarios
+
+Diskussionspunkte für die Gruppe:
+  1. Die Suizidalität ist eine Sekundärdiagnose. Wird sie über
+     Encounter.diagnosis mit use = Nebendiagnose am psychiatrischen Kontakt
+     referenziert oder am MVZ-Einrichtungskontakt?
+  2. Hat das MVZ als Einrichtung einen übergeordneten Einrichtungskontakt, oder
+     stehen die beiden Abteilungskontakte für sich?
+  3. Wie wird die Überweisung innerhalb des MVZ (Neurologie → Psychiatrie)
+     abgebildet: als ServiceRequest, Encounter.basedOn oder gar nicht?
+  4. Krisenfall: Läuft E2 weiter, wird er abgebrochen (status = cancelled) oder
+     regulär beendet?
+
+------------------------------------------------------------------------------
+2  HAUSARZT-ÜBERWEISUNG, STATIONÄRE AUFNAHME UND STATIONSVERLEGUNG
+   6 Encounter
+   BPMN-Datei: Patient-Journey_02_Hausarzt_ZNA_Stationsverlegung.bpmn
+------------------------------------------------------------------------------
+
+Kernaussage: Ein Stationswechsel betrifft nur die Versorgungsstelle
+
+Ablauf:
+  1. Der Hausarzt überweist mit Verdacht auf eine Infektion in die Notaufnahme
+  2. ZNA: Triage, Erstuntersuchung, Labor und Blutkulturen  [E1–E3]
+  3. Die Innere Medizin übernimmt die Abklärung  [E4]
+  4. Entscheidung: Ohne stationären Bedarf wird entlassen und ein Arztbrief geht
+     an den Hausarzt
+  5. Stationäre Aufnahme auf Station 3A zur Beobachtung  [E5]
+  6. Bettenengpass: Verlegung auf Station 5B, die Infektabklärung bleibt offen
+     [E6]
+
+Erklärung:
+  Fall 2 stammt ebenfalls aus der Vorlage. Die Hausarztpraxis ist als eigener
+  Pool modelliert. Überweisung und Arztbrief laufen als Nachrichtenflüsse
+  zwischen Praxis und Krankenhaus. In der ZNA entstehen der Einrichtungskontakt
+  E1, der Abteilungskontakt Notaufnahme E2 und der Versorgungsstellenkontakt
+  Behandlungsraum E3. Die Innere Medizin übernimmt mit E4. Wird die Patientin
+  stationär aufgenommen, kommt sie auf Station 3A (E5). Wegen Bettenmangels wird
+  sie auf 5B verlegt (E6). Der Kern des Falls: Ein Stationswechsel ist kein
+  Fachabteilungswechsel. Der Abteilungskontakt E4 läuft weiter, nur die Ebene
+  der Versorgungsstelle ändert sich. Das Bedingungsereignis im Modell steht für
+  den Bettenengpass.
+
+Was der Fall zeigt:
+  - Beim Wechsel ZNA → Innere Medizin ändert sich die Fachabteilung, es entsteht
+    ein neuer Abteilungskontakt.
+  - Beim Wechsel 3A → 5B bleibt die Fachabteilung gleich. Es ändert sich nur der
+    Versorgungsstellenkontakt bzw. die Location.
+  - Mit der stationären Aufnahme wechselt die Kontaktklasse von Notfall zu
+    stationär.
+
+Encounter-Register:
+  ID | Kontaktebene | Klasse / Kontaktart | Fachabteilung / Ort | partOf | Beginn | Ende
+  E1 | Einrichtungskontakt | EMER → IMP | Krankenhaus | – | Eintreffen in der ZNA | Entlassung (außerhalb Szenario)
+  E2 | Abteilungskontakt | EMER | Notaufnahme | E1 | Triage | Übergabe an Innere
+  E3 | Versorgungsstellenkontakt | EMER | ZNA-Behandlungsraum | E2 | Erstuntersuchung | Übergabe an Innere
+  E4 | Abteilungskontakt | IMP | Innere Medizin | E1 | Internistische Übernahme | läuft weiter
+  E5 | Versorgungsstellenkontakt | IMP | Station 3A (Location) | E4 | Aufnahme Station | Verlegung wegen Bettenmangel
+  E6 | Versorgungsstellenkontakt | IMP | Station 5B (Location) | E4 | Übernahme auf 5B | läuft weiter
+
+Diskussionspunkte für die Gruppe:
+  1. Ändert sich die Klasse von E1 bei stationärer Aufnahme (EMER → IMP), oder
+     ist der ZNA-Kontakt ein eigener Einrichtungskontakt?
+  2. Stationswechsel: Wird ein neuer Versorgungsstellenkontakt angelegt (E5 →
+     E6), oder wird nur Encounter.location mit period und status
+     fortgeschrieben?
+  3. Wo steht der Verlegungsgrund (Bettenmangel)? In Frage kommen
+     Encounter.hospitalization, eine Extension oder nur die Dokumentation.
+  4. Die Überweisung kommt von außen. Wird sie über Encounter.basedOn als
+     ServiceRequest abgebildet, oder genügt hospitalization.admitSource?
+
+------------------------------------------------------------------------------
+3  ELEKTIVE HÜFT-TEP MIT VOR- UND NACHSTATIONÄREM KONTAKT, INTENSIVSTATION UND
+KONSIL
+   10 Encounter
+   BPMN-Datei: Patient-Journey_03_Elektive_Hueft-TEP.bpmn
+------------------------------------------------------------------------------
+
+Kernaussage: Hüft-TEP: zehn Kontakte bei einem geplanten Eingriff
+
+Ablauf:
+  1. Einweisung durch den niedergelassenen Orthopäden
+  2. Vorstationär: Untersuchung, OP-Aufklärung, Prämedikation  [E1–E3]
+  3. Stationäre Aufnahme in die Orthopädie  [E4, E5]
+  4. Hüft-TEP im OP, danach bei Bedarf Intensivstation  [E6, E7]
+  5. Normalstation und Mobilisation; kardiologisches Konsil bei Vorhofflimmern
+     [E8, E9]
+  6. Entlassung mit Reha-Überleitung; nachstationäre Kontrolle  [E10]
+
+Erklärung:
+  Fall 3 ist neu und hat mit zehn Encountern die meisten Kontakte. Er zeigt den
+  typischen Ablauf eines geplanten Eingriffs. Der vorstationäre Termin erzeugt
+  den Einrichtungskontakt E1 mit den Abteilungskontakten Orthopädie (E2) und
+  Anästhesie (E3). Das Zeitereignis steht für das Warten auf den OP-Termin. Bei
+  der stationären Aufnahme entstehen E4 und E5. Im OP entsteht der
+  Versorgungsstellenkontakt E6. Ist der Patient intensivpflichtig, folgt E7 auf
+  der Intensivstation, danach E8 auf der Normalstation. Das kardiologische
+  Konsil (E9) wird von einer zweiten Fachabteilung erbracht, ohne dass der
+  Patient verlegt wird. Die Reha-Klinik bekommt den Überleitungsbogen per
+  Nachrichtenfluss. Die nachstationäre Kontrolle (E10) zeigt, wie sich Encounter
+  und Abrechnungsfall auseinanderentwickeln.
+
+Was der Fall zeigt:
+  - Vor- und nachstationäre Kontakte gehören abrechnungstechnisch zum Fall, sind
+    aber zeitlich getrennt.
+  - Das Konsil zeigt eine zweite Fachabteilung, die ohne Verlegung am Fall
+    beteiligt ist.
+  - Intensivstation und OP-Saal sind Versorgungsstellen. Ob die Intensivstation
+    eine eigene Fachabteilung ist, muss die Gruppe klären.
+
+Encounter-Register:
+  ID | Kontaktebene | Klasse / Kontaktart | Fachabteilung / Ort | partOf | Beginn | Ende
+  E1 | Einrichtungskontakt | PRENC / AMB (Kontaktart vorstationär) | Krankenhaus | – | Vorstationärer Termin | Ende des Termins
+  E2 | Abteilungskontakt | wie E1 | Orthopädie | E1 | Untersuchung und Aufklärung | Ende des Termins
+  E3 | Abteilungskontakt | wie E1 | Anästhesie | E1 | Prämedikation | Ende des Gesprächs
+  E4 | Einrichtungskontakt | IMP | Krankenhaus | – | Stationäre Aufnahme | Entlassung in die Reha
+  E5 | Abteilungskontakt | IMP | Orthopädie (Hauptfachabteilung) | E4 | Aufnahme | Entlassung
+  E6 | Versorgungsstellenkontakt | IMP | OP-Saal | E5 | Einschleusen | Ausschleusen
+  E7 | Versorgungsstellenkontakt | IMP | Intensivstation | E5 (oder eigener Abteilungskontakt Intensiv?) | Übernahme ITS | Rückverlegung
+  E8 | Versorgungsstellenkontakt | IMP | Station Orthopädie | E5 | Übernahme Station | Entlassung
+  E9 | Abteilungskontakt | IMP (Kontaktart Konsil) | Kardiologie | E4 | Konsilanforderung | Konsil abgeschlossen
+  E10 | Einrichtungskontakt | AMB (Kontaktart nachstationär) | Krankenhaus | – bzw. Bezug zu E4 über Account | Nachkontrolle | Ende des Termins
+
+Diskussionspunkte für die Gruppe:
+  1. Vorstationär und nachstationär gehören abrechnungstechnisch zum stationären
+     Fall (§ 115a SGB V). Sind das eigene Einrichtungskontakte, die über das
+     Account (Abrechnungsfall) verbunden werden, oder hängen sie über partOf
+     unter E4?
+  2. Intensivstation: Gilt sie als Versorgungsstellenkontakt unter der
+     Orthopädie, oder ist sie ein eigener Abteilungskontakt, etwa für eine
+     interdisziplinäre Intensivmedizin mit eigenem Fachabteilungsschlüssel?
+  3. Der OP-Saal als Versorgungsstellenkontakt: Ist das gewünscht, oder genügt
+     Procedure.location?
+  4. Konsil: Bekommt es einen eigenen Abteilungskontakt (E9), oder reicht ein
+     ServiceRequest mit Ergebnisdokument ohne Encounter?
+
+------------------------------------------------------------------------------
+4  GEBURT MIT VERLEGUNG DES NEUGEBORENEN UND MUTTER ALS BEGLEITPERSON
+   11 Encounter
+   BPMN-Datei: Patient-Journey_04_Geburt_Neonatologie_Begleitperson.bpmn
+------------------------------------------------------------------------------
+
+Kernaussage: Geburt: zwei Patienten, zwei Kontaktketten
+
+Ablauf:
+  1. Aufnahme im Kreißsaal mit Wehen  [M1–M3]
+  2. Entbindung; ab hier laufen zwei Patienten parallel
+  3. Mutter: Wochenstation, später Entlassung  [M4]
+  4. Kind: eigene Patientenanlage, Erstversorgung und U1  [K1–K3]
+  5. Anpassungsstörung: Verlegung in die Neonatologie, sonst Rooming-in  [K4–K6]
+  6. Die Mutter bleibt nach ihrer Entlassung als Begleitperson  [M5]
+
+Erklärung:
+  Fall 4 ist neu. Er verlangt, zwei Patienten in einem Prozess zu modellieren.
+  Die Mutter erhält bei der Aufnahme M1 bis M3 (Einrichtung, Geburtshilfe,
+  Kreißsaal). Nach der Entbindung teilt ein paralleles Gateway den Ablauf. Die
+  Mutter geht auf die Wochenstation (M4) und wird später entlassen; ihr Strang
+  endet mit einem eigenen Endereignis. Das Kind wird als eigener Patient
+  angelegt (K1) und im Kreißsaal erstversorgt (K2, K3). Bei einer
+  Anpassungsstörung wird es in die Neonatologie verlegt (K4, K5), sonst bleibt
+  es im Rooming-in bei der Mutter (K6). Bleibt das Kind länger, wird die Mutter
+  als Begleitperson aufgenommen. Dafür entsteht ein neuer Einrichtungskontakt M5
+  mit anderer Kontaktart.
+
+Was der Fall zeigt:
+  - Das Neugeborene ist ein eigener Patient mit eigenem Einrichtungskontakt,
+    nicht Teil des Kontakts der Mutter.
+  - Der Wechsel in die Neonatologie ist ein Wechsel der Fachabteilung beim Kind.
+  - Als Begleitperson ist die Mutter wieder Teil des Prozesses, über einen neuen
+    Kontakt mit anderer Kontaktart.
+
+Encounter-Register:
+  ID | Kontaktebene | Klasse / Kontaktart | Fachabteilung / Ort | partOf | Beginn | Ende
+  M1 | Einrichtungskontakt | IMP | Krankenhaus (Mutter) | – | Aufnahme Kreißsaal | Entlassung Mutter
+  M2 | Abteilungskontakt | IMP | Geburtshilfe | M1 | Aufnahme | Entlassung
+  M3 | Versorgungsstellenkontakt | IMP | Kreißsaal | M2 | Aufnahme | Verlegung Wochenstation
+  M4 | Versorgungsstellenkontakt | IMP | Wochenstation | M2 | Verlegung | Entlassung
+  K1 | Einrichtungskontakt | IMP | Krankenhaus (Kind) | – | Geburt | Entlassung Kind
+  K2 | Abteilungskontakt | IMP | Geburtshilfe (gesundes Neugeborenes) | K1 | Geburt | Entlassung bzw. Verlegung
+  K3 | Versorgungsstellenkontakt | IMP | Kreißsaal | K2 | Geburt | Verlassen des Kreißsaals
+  K4 | Abteilungskontakt | IMP | Neonatologie | K1 | Verlegung | Entlassung
+  K5 | Versorgungsstellenkontakt | IMP | NICU | K4 | Verlegung | Entlassung
+  K6 | Versorgungsstellenkontakt | IMP | Wochenstation (Rooming-in) | K2 | Rooming-in | Entlassung
+  M5 | Einrichtungskontakt | IMP (Kontaktart Begleitperson) | Krankenhaus (Mutter) | – (Bezug zum Kind?) | Entlassung als Patientin | Entlassung Kind
+
+Diskussionspunkte für die Gruppe:
+  1. Wie wird die Verbindung von Mutter und Kind abgebildet: über RelatedPerson,
+     Patient.link oder eine Encounter-Extension? Wo hängt der
+     Begleitpersonen-Kontakt M5?
+  2. Gesundes Neugeborenes: Bekommt es überhaupt einen eigenen Abteilungs- und
+     Versorgungsstellenkontakt, oder nur einen Einrichtungskontakt?
+  3. Verlegung in die Neonatologie: Wird K2 beendet und K4 neu angelegt, oder
+     ändert sich nur serviceType?
+  4. Der Aufnahmegrund des Kindes (Geburt im Haus) muss in
+     hospitalization.admitSource bzw. im Aufnahmeanlass stehen.
+
+------------------------------------------------------------------------------
+5  ONKOLOGIE: ZYKLEN IN DER TAGESKLINIK UND NOTFALL-WIEDERAUFNAHME
+   8 Encounter + Account
+   BPMN-Datei: Patient-Journey_05_Onkologie_Tagesklinik_Notfall.bpmn
+------------------------------------------------------------------------------
+
+Kernaussage: Onkologie: Serienkontakte und ein Notfall
+
+Ablauf:
+  1. Erstdiagnose Lymphom; Erstgespräch und Staging in der Ambulanz  [E1, E2]
+  2. Tumorkonferenz legt den Therapieplan fest, ohne Patientenkontakt  [–]
+  3. Chemotherapie-Zyklus in der Tagesklinik, je Zyklus ein Kontakt  [E3a…n]
+  4. Zwischen den Zyklen: Fieber, Vorstellung in der ZNA  [E4, E5]
+  5. Stationär mit Isolation; Fallzusammenführung prüfen  [E6, E7]
+  6. Zyklen fortsetzen, danach Abschluss-Staging und Nachsorge  [E8]
+
+Erklärung:
+  Fall 5 ist neu und zeigt wiederkehrende Kontakte. Nach Erstgespräch und
+  Staging (E1, E2) legt die Tumorkonferenz den Therapieplan fest. Die Konferenz
+  ist bewusst kein Encounter, weil die Patientin nicht anwesend ist. Jeder
+  Chemotherapie-Zyklus in der Tagesklinik ist ein eigener teilstationärer
+  Kontakt (E3a bis E3n). Nach jedem Zyklus wartet ein ereignisbasiertes Gateway:
+  Entweder vergehen 21 Tage bis zum nächsten Zyklus, oder vorher wird Fieber
+  gemeldet. Im zweiten Fall folgt eine Notfallvorstellung mit febriler
+  Neutropenie (E4, E5), dann die stationäre Aufnahme mit Isolation (E6, E7). Die
+  Patientenverwaltung prüft danach die Fallzusammenführung. Das betrifft nur den
+  Account, nicht die Encounter. Danach läuft die Schleife weiter, bis keine
+  Zyklen mehr geplant sind.
+
+Was der Fall zeigt:
+  - Teilstationäre Zyklen erzeugen eine Serie gleichartiger Kontakte, die die
+    Schleife im Modell abbildet.
+  - Das ereignisbasierte Gateway zeigt: Entweder kommt der nächste Termin oder
+    vorher ein Notfall.
+  - Eine Fallzusammenführung betrifft den Account (Abrechnungsfall), die
+    Encounter bleiben getrennt.
+
+Encounter-Register:
+  ID | Kontaktebene | Klasse / Kontaktart | Fachabteilung / Ort | partOf | Beginn | Ende
+  E1 | Einrichtungskontakt | AMB | Krankenhaus (Ambulanz) | – | Erstgespräch | Ende Staging
+  E2 | Abteilungskontakt | AMB | Hämatologie und Onkologie | E1 | Erstgespräch | Ende Staging
+  – | (kein Encounter) | – | Tumorkonferenz | – | Fallbesprechung ohne Patientenkontakt | –
+  E3a…n | Einrichtungskontakt | IMP / SS (Kontaktart teilstationär) | Tagesklinik | – | Start Zyklus n | Ende Zyklus-Tag
+  E4 | Einrichtungskontakt | EMER → IMP | Krankenhaus | – | Notfallvorstellung | Entlassung
+  E5 | Abteilungskontakt | EMER | Notaufnahme | E4 | Triage | Übernahme Hämatologie
+  E6 | Abteilungskontakt | IMP | Hämatologie | E4 | Übernahme | Entlassung
+  E7 | Versorgungsstellenkontakt | IMP | Isolierzimmer | E6 | Übernahme | Entlassung
+  E8 | Abteilungskontakt | AMB | Hämatologie und Onkologie | neuer Einrichtungskontakt | Abschluss-Staging | Ende Termin
+
+Diskussionspunkte für die Gruppe:
+  1. Teilstationäre Zyklen: Gibt es einen Kontakt pro Zyklustag oder einen
+     Quartals- bzw. Serienkontakt? Wie werden die Zyklen gruppiert, etwa über
+     EpisodeOfCare oder Account?
+  2. Fallzusammenführung bei Wiederaufnahme: Encounter bleiben getrennt, und nur
+     das Account (Abrechnungsfall) wird zusammengeführt. Ist diese Trennung
+     allen Implementierern klar?
+  3. Die Tumorkonferenz hat keinen Patientenkontakt. Bewusst kein Encounter?
+  4. Wird die Isolation als eigener Versorgungsstellenkontakt geführt oder nur
+     als Location- bzw. Bettenwechsel?
+
+------------------------------------------------------------------------------
+6  VORSCHLAG FÜR DIE GRUPPENARBEIT
+------------------------------------------------------------------------------
+
+Jede Gruppe übernimmt einen Fall und baut dessen Encounter als FHIR-Instanzen
+nach:
+  1. BPMN-Datei öffnen (Camunda Modeler oder bpmn.io) und den Ablauf
+     nachvollziehen
+  2. Encounter-Instanzen mit partOf, Klasse und Location anlegen
+  3. Mindestens zwei Diskussionspunkte entscheiden und begründen
+
+Hinweis: Die Codes für Kontaktart und Klasse sind Vorschläge. Bitte mit der
+aktuellen Version des ISiK-Basismoduls abgleichen.
