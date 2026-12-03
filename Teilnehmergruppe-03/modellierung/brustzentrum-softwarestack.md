@@ -2,6 +2,8 @@
 
 Beispiel 3 (Brustkrebs-OP) zeigt nur den stationären Aufenthalt. In einem Brustzentrum ist das der **kürzeste** Teil der Behandlung. Davor und danach liegen viele ambulante Kontakte, Konferenzen ohne Patientin und externe Leistungen, verteilt auf rund 15 Systeme. Die Systemliste stammt aus einem realen Brustzentrum. Sie ist bewusst ohne Produkt- und Herstellernamen, nur nach Rollen, und unvollständig; mit „?“ markierte Angaben sind unsicher.
 
+![Brustzentrum: Systeme entlang des Behandlungspfads](brustzentrum-softwarestack.svg)
+
 ## Die Systeme
 
 | System | Aufgabe | erzeugt Kontakte? | braucht vom Kontakt | FTB | ISiK-Baustein | Lücke |
