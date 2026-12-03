@@ -5,7 +5,7 @@ Für jeden Zeitpunkt der vier [Sequenzdiagramme](../sequenzdiagramme/README.md) 
 - **ISiK 6.0.0** (`de.gematik.isik#6.0.0`): was ein KIS den Subsystemen im Haus bereitstellt.
 - **MII KDS 2027.0.0-ballot** (`de.medizininformatikinitiative.kerndatensatz.base`, Modul Fall): wie dasselbe Geschehen im Kerndatensatz für die Forschung aussieht.
 
-Wer die Kontakte im Haus nutzt und welche Systeme Daten austauschen, steht in [austauschszenarien.md](austauschszenarien.md).
+Wer die Kontakte im Haus nutzt und welche Systeme Daten austauschen, steht in [austauschszenarien.md](austauschszenarien.md). Konkrete Anwendungsfälle (PDMS, CDS, PROMs, Bettenmanagement …) mit ISiK-Requests, Subscriptions und den daraus folgenden Anforderungen an die Kontaktstruktur stehen in **[anwendungsfaelle.md](anwendungsfaelle.md)**. Wie Aufträge, Befunde und Medikation einem Kontakt zugeordnet werden, steht in [encounter-zuordnung.md](encounter-zuordnung.md). Welche KHZG-Fördertatbestände an diesen Anforderungen hängen, steht in [khzg-screening.md](khzg-screening.md).
 
 ## Die wichtigsten Unterschiede
 
